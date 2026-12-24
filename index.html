@@ -145,7 +145,7 @@
 </nav>
 
 <header class="hero">
-  <video class="bg" autoplay muted loop playsinline poster="hero_poster.jpg" src="Framecraft_Showreel.mp4"></video>
+  <video class="bg" autoplay muted loop playsinline controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" poster="hero_poster.jpg" src="Framecraft_Showreel.mp4"></video>
   <div class="veil"></div>
   <div class="content">
     <div class="kicker kr">Framecraft Studio</div>
@@ -168,15 +168,15 @@
   </div>
   <div class="work">
     <div class="piece rv">
-      <video controls preload="metadata" playsinline src="Zuz_v2_FINAL_preview.mp4" poster="poster_zuz.jpg"></video>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Zuz_v2_FINAL_preview.mp4" poster="poster_zuz.jpg"></video>
       <div class="meta"><span class="t">zuz<small>fintech concept</small></span><span class="d">dark premium · kinetic type · money shots</span></div>
     </div>
     <div class="piece rv">
-      <video controls preload="metadata" playsinline src="Woodle_v1_FINAL_preview.mp4" poster="poster_woodle.jpg"></video>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Woodle_v1_FINAL_preview.mp4" poster="poster_woodle.jpg"></video>
       <div class="meta"><span class="t">woodle<small>boutique wooden toys</small></span><span class="d">warm light · handcrafted feel · marimba score</span></div>
     </div>
     <div class="piece rv">
-      <video controls preload="metadata" playsinline src="Midnight_v1_FINAL_preview.mp4" poster="poster_midnight.jpg"></video>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Midnight_v1_FINAL_preview.mp4" poster="poster_midnight.jpg"></video>
       <div class="meta"><span class="t">the midnight key<small>escape rooms</small></span><span class="d">cinematic mystery · candlelit serif · heartbeat score</span></div>
     </div>
   </div>
@@ -223,6 +223,10 @@
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
   // nav border after scroll
   addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+</script>
+<script>
+  // casual-casualty deterrent only — the watermark is the real protection
+  document.querySelectorAll('video').forEach(v => v.addEventListener('dragstart', e => e.preventDefault()));
 </script>
 </body>
 </html>
