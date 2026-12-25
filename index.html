@@ -13,6 +13,7 @@
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta property="og:locale" content="he_IL">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b10">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -24,20 +25,21 @@
     --bg: #0a0a0f;
     --bg2: #101018;
     --ink: #eae6dc;
-    --dim: #8f8a7d;
+    --dim: #a09a8b;
     --amber: #d8a24a;
     --line: rgba(234,230,220,0.09);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
   body { background: var(--bg); color: var(--ink); font-family: 'Heebo', system-ui, sans-serif; overflow-x: hidden; }
+  html[dir="ltr"] body { font-family: 'Poppins', 'Heebo', system-ui, sans-serif; }
   .lat { font-family: 'Poppins', 'Heebo', sans-serif; }
   ::selection { background: rgba(216,162,74,0.35); }
   ::-webkit-scrollbar { width: 10px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: #2a2a38; border-radius: 5px; }
 
-  /* film grain */
+  /* film grain (decorative) */
   body::after {
     content: ''; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: 0.05;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -64,43 +66,61 @@
   .rv { opacity: 0; transform: translateY(40px); filter: blur(8px); transition: opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1), filter 1s cubic-bezier(0.16,1,0.3,1); }
   .rv.on { opacity: 1; transform: translateY(0); filter: blur(0); }
 
+  /* reduced motion — accessibility: everything appears instantly, no grain, no smooth scroll */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body::after { animation: none; opacity: 0.03; }
+    .kr, .rv { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+    .scrollcue::after { animation: none; }
+  }
+
+  /* ---------- accessibility: skip link + focus ---------- */
+  .skip { position: fixed; top: -60px; right: 16px; z-index: 200; background: var(--amber); color: #14100a; padding: 10px 22px; border-radius: 8px; font-weight: 700; text-decoration: none; transition: top 0.2s; }
+  .skip:focus { top: 12px; }
+  a:focus-visible, button:focus-visible, video:focus-visible {
+    outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px;
+  }
+
   /* ---------- nav ---------- */
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 26px 4vw; backdrop-filter: blur(14px); background: rgba(10,10,15,0.55); border-bottom: 1px solid transparent; transition: border-color 0.4s; }
   nav.scrolled { border-bottom-color: var(--line); }
-  .wordmark { font-size: 12.5px; letter-spacing: 0.42em; color: var(--ink); text-transform: uppercase; font-weight: 600; direction: ltr; }
-  .navlink { font-size: 14px; color: var(--dim); text-decoration: none; letter-spacing: 0.02em; transition: color 0.3s; margin-right: 34px; font-weight: 400; }
+  .wordmark { font-size: 12.5px; letter-spacing: 0.42em; color: var(--ink); text-transform: uppercase; font-weight: 600; direction: ltr; font-family: 'Poppins', sans-serif; }
+  .navlink { font-size: 14px; color: var(--dim); text-decoration: none; letter-spacing: 0.02em; transition: color 0.3s; margin-inline-start: 30px; font-weight: 400; }
   .navlink:hover { color: var(--ink); }
-  .navcta { color: var(--amber) !important; font-weight: 600 !important; }
+  .navcta { color: var(--amber) !important; font-weight: 600 !important; cursor: pointer; }
+  .langbtn { background: none; border: 1px solid rgba(234,230,220,0.2); color: var(--dim); font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; padding: 6px 14px; border-radius: 999px; cursor: pointer; margin-inline-start: 30px; transition: color 0.3s, border-color 0.3s; }
+  .langbtn:hover { color: var(--ink); border-color: rgba(234,230,220,0.5); }
 
   /* ---------- hero ---------- */
   .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow: hidden; }
-  .hero video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; filter: saturate(0.9); }
-  .hero .veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10,10,15,0.25) 0%, rgba(10,10,15,0.88) 78%), linear-gradient(rgba(10,10,15,0.4), rgba(10,10,15,0.96) 92%); }
-  .hero .content { position: relative; z-index: 2; padding: 0 24px; max-width: 1200px; }
+  .hero video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.58; filter: saturate(0.95); }
+  .hero .veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10,10,15,0.18) 0%, rgba(10,10,15,0.8) 78%), linear-gradient(rgba(10,10,15,0.3), rgba(10,10,15,0.94) 92%); }
+  .hero .content { position: relative; z-index: 2; padding: 0 22px; max-width: 1200px; }
   .hero .kicker { font-family: 'Cinzel', serif; font-size: clamp(11px, 1.4vw, 14px); letter-spacing: 0.5em; color: var(--amber); text-transform: uppercase; direction: ltr; }
   .hero h1 { font-size: clamp(42px, 8vw, 106px); font-weight: 800; line-height: 1.08; letter-spacing: -0.01em; margin-top: 26px; }
+  html[dir="ltr"] .hero h1 { font-size: clamp(38px, 7vw, 92px); }
   .hero h1 .amber { color: var(--amber); }
   .hero h1 .thin { font-weight: 300; }
-  .hero .sub { margin-top: 28px; font-size: clamp(16px, 1.9vw, 20px); color: #b7b2a5; font-weight: 300; max-width: 640px; margin-left: auto; margin-right: auto; line-height: 1.75; }
-  .hero .sub b { color: var(--ink); font-weight: 600; }
+  .hero .sub { margin-top: 28px; font-size: clamp(16px, 1.9vw, 20px); color: #c9c4b7; font-weight: 300; max-width: 640px; margin-left: auto; margin-right: auto; line-height: 1.75; }
   .hero .pricehint { margin-top: 18px; font-size: 15px; color: var(--amber); font-weight: 500; letter-spacing: 0.02em; }
   .hero .cta-row { margin-top: 44px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
-  .btn { padding: 15px 38px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s; font-family: 'Heebo', sans-serif; }
+  .btn { padding: 15px 38px; border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s; font-family: inherit; cursor: pointer; border: none; background: none; display: inline-block; }
   .btn:hover { transform: translateY(-3px); }
   .btn-solid { background: var(--amber); color: #14100a; box-shadow: 0 10px 34px -8px rgba(216,162,74,0.5); }
   .btn-solid:hover { box-shadow: 0 18px 44px -8px rgba(216,162,74,0.65); }
   .btn-ghost { border: 1px solid rgba(234,230,220,0.25); color: var(--ink); }
   .btn-ghost:hover { border-color: rgba(234,230,220,0.6); }
-  .scrollcue { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 2; color: var(--dim); font-size: 10.5px; letter-spacing: 0.34em; text-transform: uppercase; }
+  .scrollcue { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 2; color: var(--dim); font-size: 10.5px; letter-spacing: 0.34em; text-transform: uppercase; font-family: 'Poppins', sans-serif; direction: ltr; }
   .scrollcue::after { content: ''; display: block; width: 1px; height: 44px; background: linear-gradient(var(--dim), transparent); margin: 12px auto 0; animation: cue 2.2s ease-in-out infinite; }
   @keyframes cue { 0%,100% { transform: scaleY(0.4); opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
 
   /* ---------- sections ---------- */
+  main { display: block; }
   section { padding: 110px 4vw; max-width: 1280px; margin: 0 auto; }
   .sechead { margin-bottom: 64px; }
-  .sechead .num { font-family: 'Cinzel', serif; color: var(--amber); font-size: 13px; letter-spacing: 0.4em; direction: ltr; text-align: right; }
+  .sechead .num { font-family: 'Cinzel', serif; color: var(--amber); font-size: 13px; letter-spacing: 0.4em; direction: ltr; text-align: start; }
   .sechead h2 { font-size: clamp(30px, 4.4vw, 54px); font-weight: 700; letter-spacing: -0.01em; margin-top: 14px; }
-  .sechead p { color: var(--dim); margin-top: 12px; font-size: 16px; font-weight: 300; max-width: 600px; line-height: 1.8; }
+  .sechead p { color: var(--dim); margin-top: 12px; font-size: 16px; font-weight: 300; max-width: 620px; line-height: 1.8; }
 
   /* work cards */
   .work { display: flex; flex-direction: column; gap: 88px; }
@@ -109,7 +129,7 @@
   .piece video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; }
   .piece .meta { padding: 30px 34px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); }
   .piece .t { font-size: 19px; font-weight: 600; letter-spacing: 0.01em; }
-  .piece .t small { color: var(--amber); font-weight: 400; font-size: 14px; margin-right: 12px; }
+  .piece .t small { color: var(--amber); font-weight: 400; font-size: 14px; margin-inline-start: 12px; }
   .piece .d { font-size: 14px; color: var(--dim); font-weight: 300; }
   .worknote { text-align: center; color: var(--dim); font-size: 15px; font-weight: 300; margin-top: 54px; line-height: 1.8; }
   .worknote b { color: var(--amber); font-weight: 600; }
@@ -119,17 +139,17 @@
   .tier { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 42px 34px; display: flex; flex-direction: column; position: relative; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.4s; }
   .tier:hover { transform: translateY(-6px); border-color: rgba(216,162,74,0.3); }
   .tier.hot { border-color: rgba(216,162,74,0.55); background: linear-gradient(180deg, rgba(216,162,74,0.07), rgba(16,16,24,0) 40%), var(--bg2); }
-  .tier .badge { position: absolute; top: -14px; right: 34px; background: var(--amber); color: #14100a; font-size: 12.5px; font-weight: 700; padding: 5px 16px; border-radius: 999px; }
+  .tier .badge { position: absolute; top: -14px; inset-inline-start: 34px; background: var(--amber); color: #14100a; font-size: 12.5px; font-weight: 700; padding: 5px 16px; border-radius: 999px; }
   .tier h3 { font-size: 21px; font-weight: 700; }
   .tier .price { margin-top: 18px; font-size: 46px; font-weight: 800; letter-spacing: -0.02em; }
-  .tier .price small { font-size: 15px; color: var(--dim); font-weight: 300; margin-right: 8px; }
+  .tier .price small { font-size: 15px; color: var(--dim); font-weight: 300; margin-inline-start: 8px; }
   .tier .pitch { color: var(--dim); font-size: 14.5px; font-weight: 300; margin-top: 10px; line-height: 1.7; min-height: 50px; }
   .tier ul { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 13px; flex: 1; }
-  .tier li { font-size: 14.5px; font-weight: 300; color: #c8c3b6; padding-right: 26px; position: relative; line-height: 1.55; }
-  .tier li::before { content: '✓'; position: absolute; right: 0; color: var(--amber); font-weight: 700; }
+  .tier li { font-size: 14.5px; font-weight: 300; color: #c8c3b6; padding-inline-start: 26px; position: relative; line-height: 1.55; }
+  .tier li::before { content: '✓'; position: absolute; inset-inline-start: 0; color: var(--amber); font-weight: 700; }
   .tier .go { margin-top: 30px; text-align: center; }
-  .tier .go .btn { display: block; padding: 13px 20px; font-size: 15px; }
-  .pricenote { text-align: center; margin-top: 40px; color: var(--dim); font-size: 14.5px; font-weight: 300; line-height: 1.9; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .tier .go .btn { display: block; padding: 13px 20px; font-size: 15px; width: 100%; }
+  .pricenote { text-align: center; margin-top: 40px; color: var(--dim); font-size: 14.5px; font-weight: 300; line-height: 1.9; max-width: 660px; margin-left: auto; margin-right: auto; }
   .pricenote b { color: var(--amber); font-weight: 600; }
 
   /* ---------- process ---------- */
@@ -144,7 +164,7 @@
   .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
   .pillar { background: var(--bg2); padding: 44px 34px; transition: background 0.4s; }
   .pillar:hover { background: #14141e; }
-  .pillar .n { font-family: 'Cinzel', serif; font-size: 34px; color: var(--amber); direction: ltr; text-align: right; }
+  .pillar .n { font-family: 'Cinzel', serif; font-size: 34px; color: var(--amber); direction: ltr; text-align: start; }
   .pillar h3 { font-size: 17px; font-weight: 600; margin-top: 20px; }
   .pillar p { font-size: 14px; color: var(--dim); font-weight: 300; line-height: 1.8; margin-top: 10px; }
 
@@ -154,7 +174,7 @@
   .qa:first-child { border-top: 1px solid var(--line); }
   .qa h3 { font-size: 17.5px; font-weight: 600; display: flex; align-items: baseline; gap: 12px; }
   .qa h3::before { content: '—'; color: var(--amber); }
-  .qa p { margin-top: 12px; color: var(--dim); font-weight: 300; font-size: 15px; line-height: 1.85; padding-right: 30px; }
+  .qa p { margin-top: 12px; color: var(--dim); font-weight: 300; font-size: 15px; line-height: 1.85; padding-inline-start: 30px; }
   .qa p b { color: #c8c3b6; font-weight: 500; }
 
   /* contact */
@@ -162,235 +182,393 @@
   .contact h2 { font-size: clamp(34px, 5.6vw, 66px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
   .contact h2 .amber { color: var(--amber); }
   .contact p { color: var(--dim); margin: 24px auto 0; max-width: 560px; font-weight: 300; line-height: 1.85; font-size: 16px; }
-  .contact .mail { display: inline-block; margin-top: 40px; font-size: clamp(17px, 2.4vw, 23px); color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(216,162,74,0.5); padding-bottom: 6px; transition: color 0.3s, border-color 0.3s; font-weight: 400; letter-spacing: 0.02em; direction: ltr; font-family: 'Poppins', sans-serif; }
-  .contact .mail:hover { color: var(--amber); border-color: var(--amber); }
-  .contact .what { margin-top: 30px; font-size: 13.5px; color: #6b675e; font-weight: 300; }
+  .contact .cta-big { margin-top: 42px; display: inline-block; font-size: clamp(17px, 2.2vw, 22px); padding: 20px 52px; }
 
   footer { border-top: 1px solid var(--line); padding: 40px 4vw 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; max-width: 1280px; margin: 0 auto; }
-  footer .fmark { font-size: 11px; letter-spacing: 0.42em; color: var(--dim); text-transform: uppercase; direction: ltr; }
-  footer .fnote { font-size: 12.5px; color: #5b574e; font-weight: 300; }
+  footer .fmark { font-size: 11px; letter-spacing: 0.42em; color: var(--dim); text-transform: uppercase; direction: ltr; font-family: 'Poppins', sans-serif; }
+  footer .fnote { font-size: 13px; color: #8f8a7d; font-weight: 300; }
+  footer .a11y { font-size: 12.5px; color: #8f8a7d; text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.3s; }
+  footer .a11y:hover { color: var(--ink); border-bottom-color: var(--dim); }
+
+  /* ---------- contact chooser modal ---------- */
+  .chooser { position: fixed; inset: 0; z-index: 150; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(6,6,10,0.72); backdrop-filter: blur(10px); }
+  .chooser.open { display: flex; }
+  .chooser .card { background: #14141c; border: 1px solid rgba(216,162,74,0.25); border-radius: 20px; max-width: 480px; width: 100%; padding: 40px 36px; position: relative; box-shadow: 0 40px 100px -20px rgba(0,0,0,0.9); animation: pop 0.4s cubic-bezier(0.16,1,0.3,1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+  .chooser h3 { font-size: 22px; font-weight: 700; line-height: 1.4; }
+  .chooser .hint { color: var(--dim); font-size: 14px; font-weight: 300; margin-top: 10px; line-height: 1.7; }
+  .chooser .opts { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .chooser .opt { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); text-decoration: none; font-size: 15.5px; font-weight: 500; transition: border-color 0.3s, background 0.3s, transform 0.3s; cursor: pointer; text-align: start; width: 100%; font-family: inherit; }
+  .chooser .opt:hover { border-color: rgba(216,162,74,0.45); background: #181822; transform: translateY(-2px); }
+  .chooser .opt .ic { font-size: 16px; width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(216,162,74,0.4); border-radius: 9px; color: var(--amber); font-family: "Poppins", sans-serif; font-weight: 700; }
+  .chooser .opt small { display: block; color: var(--dim); font-size: 12.5px; font-weight: 300; margin-top: 2px; }
+  .chooser .x { position: absolute; top: 16px; inset-inline-end: 16px; background: none; border: none; color: var(--dim); font-size: 24px; cursor: pointer; padding: 8px; line-height: 1; transition: color 0.3s; }
+  .chooser .x:hover { color: var(--ink); }
+  .chooser .addr { margin-top: 22px; text-align: center; font-family: 'Poppins', sans-serif; font-size: 13.5px; color: var(--dim); direction: ltr; }
+  .chooser .copied { color: var(--amber); }
 
   @media (max-width: 640px) {
     nav { padding: 18px 5vw; }
-    .navlink { margin-right: 16px; font-size: 13px; }
+    .navlink { margin-inline-start: 16px; font-size: 13px; }
     .navlink.hide-m { display: none; }
+    .langbtn { margin-inline-start: 14px; }
     section { padding: 72px 5vw; }
     .piece .meta { padding: 22px; }
     .tier .pitch { min-height: 0; }
+    .hero h1 { font-size: clamp(38px, 11vw, 60px); }
+    .btn { padding: 14px 30px; font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
-<nav id="nav">
+<a class="skip" href="#work" data-he="דלג לתוכן" data-en="Skip to content">דלג לתוכן</a>
+
+<nav id="nav" aria-label="main">
   <div class="wordmark">Framecraft Studio</div>
   <div>
-    <a class="navlink hide-m" href="#work">עבודות</a>
-    <a class="navlink hide-m" href="#pricing">מחירון</a>
-    <a class="navlink hide-m" href="#how">איך זה עובד</a>
-    <a class="navlink hide-m" href="#faq">שאלות</a>
-    <a class="navlink navcta" href="#contact">לקבלת הצעה</a>
+    <a class="navlink hide-m" href="#work" data-he="עבודות" data-en="Work">עבודות</a>
+    <a class="navlink hide-m" href="#pricing" data-he="מחירון" data-en="Pricing">מחירון</a>
+    <a class="navlink hide-m" href="#how" data-he="איך זה עובד" data-en="Process">איך זה עובד</a>
+    <a class="navlink hide-m" href="#faq" data-he="שאלות" data-en="FAQ">שאלות</a>
+    <a class="navlink navcta" href="#contact" data-contact data-he="לקבלת הצעה" data-en="Get a quote">לקבלת הצעה</a>
+    <button class="langbtn" id="langbtn" aria-label="Switch language / החלפת שפה">EN</button>
   </div>
 </nav>
 
+<main>
 <header class="hero">
-  <video class="bg" autoplay muted loop playsinline controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" poster="hero_poster.jpg?v=9" src="Framecraft_Showreel.mp4?v=9"></video>
-  <div class="veil"></div>
+  <video class="bg" autoplay muted loop playsinline controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" poster="hero_poster.jpg?v=9" src="Framecraft_Showreel.mp4?v=9" aria-hidden="true" tabindex="-1"></video>
+  <div class="veil" aria-hidden="true"></div>
   <div class="content">
     <div class="kicker kr">Framecraft Studio</div>
-    <h1 class="kr d1">סרטון שמוכר<br><span class="amber">בשבילך.</span></h1>
-    <p class="sub kr d2">סרטוני תדמית קולנועיים לעסקים אמיתיים — נבנים בקוד פריים אחר פריים, עם מוזיקה מקורית שמולחנת במיוחד לסרטון שלך. בלי צילומים, בלי תבניות, בלי מלאי.</p>
-    <p class="pricehint kr d3">מחיר השקה ללקוחות הראשונים — החל מ-₪490</p>
+    <h1 class="kr d1" data-he="סרטון שמוכר<br><span class='amber'>בשבילך.</span>" data-en="Videos that sell<br><span class='amber'>for you.</span>">סרטון שמוכר<br><span class="amber">בשבילך.</span></h1>
+    <p class="sub kr d2" data-he="סרטוני תדמית קולנועיים לעסקים אמיתיים — נבנים בקוד פריים אחר פריים, עם מוזיקה מקורית שמולחנת במיוחד לסרטון שלך. בלי צילומים, בלי תבניות, בלי מלאי." data-en="Cinema-grade videos for real businesses — built in code frame by frame, with an original score composed just for your film. No shooting days, no templates, no stock.">סרטוני תדמית קולנועיים לעסקים אמיתיים — נבנים בקוד פריים אחר פריים, עם מוזיקה מקורית שמולחנת במיוחד לסרטון שלך. בלי צילומים, בלי תבניות, בלי מלאי.</p>
+    <p class="pricehint kr d3" data-he="מחיר השקה ללקוחות הראשונים — החל מ-₪490" data-en="Launch pricing for our first clients — from ₪490">מחיר השקה ללקוחות הראשונים — החל מ-₪490</p>
     <div class="cta-row kr d4">
-      <a class="btn btn-solid" href="#work">צפו בעבודות</a>
-      <a class="btn btn-ghost" href="#pricing">כמה זה עולה</a>
+      <a class="btn btn-solid" href="#work" data-he="צפו בעבודות" data-en="Watch the work">צפו בעבודות</a>
+      <a class="btn btn-ghost" href="#pricing" data-he="כמה זה עולה" data-en="See pricing">כמה זה עולה</a>
     </div>
   </div>
-  <div class="scrollcue">scroll</div>
+  <div class="scrollcue" aria-hidden="true">scroll</div>
 </header>
 
-<section id="work">
+<section id="work" aria-labelledby="workh">
   <div class="sechead rv">
-    <div class="num">01 — WORK</div>
-    <h2>כל סרטון נכתב, עוצב והולחן מאפס.</h2>
-    <p>הסרטונים למטה הם עבודות הדגמה למותגים בדיוניים — כדי שתראו בדיוק מה העסק האמיתי שלכם יקבל. כל אחד נבנה בקוד, פריים אחר פריים, עם פסקול שהולחן צליל אחר צליל.</p>
+    <div class="num" aria-hidden="true">01 — WORK</div>
+    <h2 id="workh" data-he="כל סרטון נכתב, עוצב והולחן מאפס." data-en="Every film written, designed and scored from scratch.">כל סרטון נכתב, עוצב והולחן מאפס.</h2>
+    <p data-he="הסרטונים למטה הם עבודות הדגמה למותגים בדיוניים — כדי שתראו בדיוק מה העסק האמיתי שלכם יקבל. כל אחד נבנה בקוד, פריים אחר פריים, עם פסקול שהולחן צליל אחר צליל." data-en="The films below are spec pieces for fictional brands — so you can see exactly what your real business would get. Each one built in code, frame by frame, with a score composed note by note.">הסרטונים למטה הם עבודות הדגמה למותגים בדיוניים — כדי שתראו בדיוק מה העסק האמיתי שלכם יקבל. כל אחד נבנה בקוד, פריים אחר פריים, עם פסקול שהולחן צליל אחר צליל.</p>
   </div>
   <div class="work">
     <div class="piece rv">
-      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Swirl_v1_FINAL_preview.mp4?v=9" poster="poster_swirl.jpg?v=9"></video>
-      <div class="meta"><span class="t lat">swirl<small>גלידריה בוטיק</small></span><span class="d">פיזיקה שובבה · סקווש-אנד-סטרץ׳ · הדובדבן שבכותרת</span></div>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Swirl_v1_FINAL_preview.mp4?v=9" poster="poster_swirl.jpg?v=9" data-he-aria="סרטון הדגמה: גלידריית swirl — גביע גלידה נבנה כדור אחר כדור בפיזיקה שובבה" data-en-aria="Spec film: swirl gelato — an ice cream cone assembles scoop by scoop with playful physics" aria-label="סרטון הדגמה: גלידריית swirl — גביע גלידה נבנה כדור אחר כדור בפיזיקה שובבה"></video>
+      <div class="meta"><span class="t lat">swirl<small data-he="גלידריה בוטיק" data-en="artisan gelato">גלידריה בוטיק</small></span><span class="d" data-he="פיזיקה שובבה · סקווש-אנד-סטרץ׳ · הדובדבן שבכותרת" data-en="playful physics · squash-and-stretch · the cherry on top">פיזיקה שובבה · סקווש-אנד-סטרץ׳ · הדובדבן שבכותרת</span></div>
     </div>
     <div class="piece rv">
-      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Woodle_v1_FINAL_preview.mp4?v=9" poster="poster_woodle.jpg?v=9"></video>
-      <div class="meta"><span class="t lat">woodle<small>צעצועי עץ בוטיק</small></span><span class="d">אור חם · תחושת עבודת-יד · פסקול מרימבה</span></div>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Woodle_v1_FINAL_preview.mp4?v=9" poster="poster_woodle.jpg?v=9" data-he-aria="סרטון הדגמה: woodle — צעצועי עץ באור חם עם פסקול מרימבה" data-en-aria="Spec film: woodle — wooden toys in warm light with a marimba score" aria-label="סרטון הדגמה: woodle — צעצועי עץ באור חם עם פסקול מרימבה"></video>
+      <div class="meta"><span class="t lat">woodle<small data-he="צעצועי עץ בוטיק" data-en="boutique wooden toys">צעצועי עץ בוטיק</small></span><span class="d" data-he="אור חם · תחושת עבודת-יד · פסקול מרימבה" data-en="warm light · handcrafted feel · marimba score">אור חם · תחושת עבודת-יד · פסקול מרימבה</span></div>
     </div>
     <div class="piece rv">
-      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Midnight_v1_FINAL_preview.mp4?v=9" poster="poster_midnight.jpg?v=9"></video>
-      <div class="meta"><span class="t lat">the midnight key<small>חדרי בריחה</small></span><span class="d">מיסתורין קולנועי · אור נרות · פסקול פעימות-לב</span></div>
+      <video controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" preload="metadata" playsinline src="Midnight_v1_FINAL_preview.mp4?v=9" poster="poster_midnight.jpg?v=9" data-he-aria="סרטון הדגמה: the midnight key — חדר בריחה מיסתורי באור נרות" data-en-aria="Spec film: the midnight key — a candlelit escape-room mystery" aria-label="סרטון הדגמה: the midnight key — חדר בריחה מיסתורי באור נרות"></video>
+      <div class="meta"><span class="t lat">the midnight key<small data-he="חדרי בריחה" data-en="escape rooms">חדרי בריחה</small></span><span class="d" data-he="מיסתורין קולנועי · אור נרות · פסקול פעימות-לב" data-en="cinematic mystery · candlelit · heartbeat score">מיסתורין קולנועי · אור נרות · פסקול פעימות-לב</span></div>
     </div>
   </div>
-  <p class="worknote rv">שימו לב לסוף של כל סרטון — <b>זה בדיוק מה שאנחנו עושים גם לעסקים אמיתיים.</b></p>
+  <p class="worknote rv" data-he="שימו לב לסוף של כל סרטון — <b>זה בדיוק מה שאנחנו עושים גם לעסקים אמיתיים.</b>" data-en="Watch the ending of each film — <b>that's exactly what we do for real businesses too.</b>">שימו לב לסוף של כל סרטון — <b>זה בדיוק מה שאנחנו עושים גם לעסקים אמיתיים.</b></p>
 </section>
 
-<section id="pricing">
+<section id="pricing" aria-labelledby="priceh">
   <div class="sechead rv">
-    <div class="num">02 — PRICING</div>
-    <h2>מחירון השקה. פשוט, בכתב, בלי הפתעות.</h2>
-    <p>אלה מחירי ההשקה ללקוחות הראשונים של הסטודיו — בהמשך הם עולים. מה שאתם רואים זה מה שתשלמו, כולל הכול.</p>
+    <div class="num" aria-hidden="true">02 — PRICING</div>
+    <h2 id="priceh" data-he="מחירון השקה. פשוט, בכתב, בלי הפתעות." data-en="Launch pricing. Simple, in writing, no surprises.">מחירון השקה. פשוט, בכתב, בלי הפתעות.</h2>
+    <p data-he="אלה מחירי ההשקה ללקוחות הראשונים של הסטודיו — בהמשך הם עולים. מה שאתם רואים זה מה שתשלמו, כולל הכול." data-en="These are launch prices for the studio's first clients — they go up later. What you see is what you pay, everything included.">אלה מחירי ההשקה ללקוחות הראשונים של הסטודיו — בהמשך הם עולים. מה שאתם רואים זה מה שתשלמו, כולל הכול.</p>
   </div>
   <div class="tiers rv">
     <div class="tier">
-      <h3>סרטון</h3>
-      <div class="price">₪490<small>חד-פעמי</small></div>
-      <p class="pitch">סרטון התדמית שלכם — קולנועי, מקורי, מוכן להעלאה לכל מקום.</p>
+      <h3 data-he="סרטון" data-en="The Film">סרטון</h3>
+      <div class="price">₪490<small data-he="חד-פעמי" data-en="one-time">חד-פעמי</small></div>
+      <p class="pitch" data-he="סרטון התדמית שלכם — קולנועי, מקורי, מוכן להעלאה לכל מקום." data-en="Your launch film — cinematic, original, ready to upload anywhere.">סרטון התדמית שלכם — קולנועי, מקורי, מוכן להעלאה לכל מקום.</p>
       <ul>
-        <li>סרטון השקה של 20–25 שניות</li>
-        <li>רזולוציית Full HD, פורמט רוחב (16:9)</li>
-        <li>פסקול מקורי שמולחן לסרטון שלכם</li>
-        <li>סבב תיקונים אחד מלא</li>
-        <li>זכויות שימוש מלאות — לצמיתות, בכל מקום</li>
+        <li data-he="סרטון השקה של 20–25 שניות" data-en="20–25 second launch film">סרטון השקה של 20–25 שניות</li>
+        <li data-he="רזולוציית Full HD, פורמט רוחב (16:9)" data-en="Full HD, landscape format (16:9)">רזולוציית Full HD, פורמט רוחב (16:9)</li>
+        <li data-he="פסקול מקורי שמולחן לסרטון שלכם" data-en="Original score composed for your film">פסקול מקורי שמולחן לסרטון שלכם</li>
+        <li data-he="סבב תיקונים אחד מלא" data-en="One full revision round">סבב תיקונים אחד מלא</li>
+        <li data-he="זכויות שימוש מלאות — לצמיתות, בכל מקום" data-en="Full usage rights — forever, anywhere">זכויות שימוש מלאות — לצמיתות, בכל מקום</li>
       </ul>
-      <div class="go"><a class="btn btn-ghost" href="#contact">לבחור</a></div>
+      <div class="go"><button class="btn btn-ghost" data-contact data-tier="490" data-he="לבחור" data-en="Choose">לבחור</button></div>
     </div>
     <div class="tier hot">
-      <div class="badge">הכי משתלם</div>
-      <h3>סרטון + רשתות</h3>
-      <div class="price">₪790<small>חד-פעמי</small></div>
-      <p class="pitch">הסרטון בכל הפורמטים שהרשתות דורשות — מוכן לאינסטגרם, וואטסאפ וטיקטוק מהיום הראשון.</p>
+      <div class="badge" data-he="הכי משתלם" data-en="Most popular">הכי משתלם</div>
+      <h3 data-he="סרטון + רשתות" data-en="Film + Social">סרטון + רשתות</h3>
+      <div class="price">₪790<small data-he="חד-פעמי" data-en="one-time">חד-פעמי</small></div>
+      <p class="pitch" data-he="הסרטון בכל הפורמטים שהרשתות דורשות — מוכן לאינסטגרם, וואטסאפ וטיקטוק מהיום הראשון." data-en="Your film in every format the networks demand — ready for Instagram, WhatsApp and TikTok from day one.">הסרטון בכל הפורמטים שהרשתות דורשות — מוכן לאינסטגרם, וואטסאפ וטיקטוק מהיום הראשון.</p>
       <ul>
-        <li><b>הכול ממדרגת ״סרטון״</b></li>
-        <li>גרסה אנכית (9:16) — סטורי, רילס, סטטוס</li>
-        <li>גרסה מרובעת (1:1) — פיד אינסטגרם ופייסבוק</li>
-        <li>שני סבבי תיקונים מלאים</li>
-        <li>רזולוציית 4K לגרסה הראשית</li>
+        <li data-he="<b>הכול ממדרגת ״סרטון״</b>" data-en="<b>Everything in The Film</b>"><b>הכול ממדרגת ״סרטון״</b></li>
+        <li data-he="גרסה אנכית (9:16) — סטורי, רילס, סטטוס" data-en="Vertical cut (9:16) — stories, reels, status">גרסה אנכית (9:16) — סטורי, רילס, סטטוס</li>
+        <li data-he="גרסה מרובעת (1:1) — פיד אינסטגרם ופייסבוק" data-en="Square cut (1:1) — Instagram &amp; Facebook feed">גרסה מרובעת (1:1) — פיד אינסטגרם ופייסבוק</li>
+        <li data-he="שני סבבי תיקונים מלאים" data-en="Two full revision rounds">שני סבבי תיקונים מלאים</li>
+        <li data-he="רזולוציית 4K לגרסה הראשית" data-en="4K resolution for the main version">רזולוציית 4K לגרסה הראשית</li>
       </ul>
-      <div class="go"><a class="btn btn-solid" href="#contact">לבחור</a></div>
+      <div class="go"><button class="btn btn-solid" data-contact data-tier="790" data-he="לבחור" data-en="Choose">לבחור</button></div>
     </div>
     <div class="tier">
-      <h3>פרימיום</h3>
-      <div class="price">₪1,290<small>חד-פעמי</small></div>
-      <p class="pitch">טיפול מלא: יותר סבבי ליטוש, כתוביות מובנות, ועדיפות בתור.</p>
+      <h3 data-he="פרימיום" data-en="Premium">פרימיום</h3>
+      <div class="price">₪1,290<small data-he="חד-פעמי" data-en="one-time">חד-פעמי</small></div>
+      <p class="pitch" data-he="טיפול מלא: יותר סבבי ליטוש, כתוביות מובנות, ועדיפות בתור." data-en="The full treatment: more polish rounds, baked-in captions, queue priority.">טיפול מלא: יותר סבבי ליטוש, כתוביות מובנות, ועדיפות בתור.</p>
       <ul>
-        <li><b>הכול ממדרגת ״רשתות״</b></li>
-        <li>כתוביות מובנות בסרטון (רוב הצופים צופים בלי סאונד)</li>
-        <li>שלושה סבבי תיקונים מלאים</li>
-        <li>עדיפות בתור — אספקה מואצת</li>
-        <li>גרסת סטילס: 6 פריימים מעוצבים לפוסטים</li>
+        <li data-he="<b>הכול ממדרגת ״רשתות״</b>" data-en="<b>Everything in Film + Social</b>"><b>הכול ממדרגת ״רשתות״</b></li>
+        <li data-he="כתוביות מובנות בסרטון (רוב הצופים צופים בלי סאונד)" data-en="Baked-in captions (most viewers watch muted)">כתוביות מובנות בסרטון (רוב הצופים צופים בלי סאונד)</li>
+        <li data-he="שלושה סבבי תיקונים מלאים" data-en="Three full revision rounds">שלושה סבבי תיקונים מלאים</li>
+        <li data-he="עדיפות בתור — אספקה מואצת" data-en="Queue priority — faster delivery">עדיפות בתור — אספקה מואצת</li>
+        <li data-he="גרסת סטילס: 6 פריימים מעוצבים לפוסטים" data-en="Stills pack: 6 designed frames for posts">גרסת סטילס: 6 פריימים מעוצבים לפוסטים</li>
       </ul>
-      <div class="go"><a class="btn btn-ghost" href="#contact">לבחור</a></div>
+      <div class="go"><button class="btn btn-ghost" data-contact data-tier="1290" data-he="לבחור" data-en="Choose">לבחור</button></div>
     </div>
   </div>
-  <p class="pricenote rv">לשם השוואה: סרטון תדמית מצולם בישראל מתחיל ב-₪5,000–9,000 — כי הוא דורש יום צילום, צוות וציוד. אצלנו הכול נבנה בקוד, <b>ולכן המחיר הוא על היצירה בלבד.</b></p>
+  <p class="pricenote rv" data-he="לשם השוואה: סרטון תדמית מצולם בישראל מתחיל ב-₪5,000–9,000 — כי הוא דורש יום צילום, צוות וציוד. אצלנו הכול נבנה בקוד, <b>ולכן המחיר הוא על היצירה בלבד.</b>" data-en="For comparison: a filmed promo in Israel starts at ₪5,000–9,000 — because it needs a shooting day, a crew and gear. Ours is built entirely in code, <b>so you pay for the craft alone.</b>">לשם השוואה: סרטון תדמית מצולם בישראל מתחיל ב-₪5,000–9,000 — כי הוא דורש יום צילום, צוות וציוד. אצלנו הכול נבנה בקוד, <b>ולכן המחיר הוא על היצירה בלבד.</b></p>
 </section>
 
-<section id="how">
+<section id="how" aria-labelledby="howh">
   <div class="sechead rv">
-    <div class="num">03 — PROCESS</div>
-    <h2>איך זה עובד? ארבעה צעדים, אפס בירוקרטיה.</h2>
+    <div class="num" aria-hidden="true">03 — PROCESS</div>
+    <h2 id="howh" data-he="איך זה עובד? ארבעה צעדים, אפס בירוקרטיה." data-en="How it works: four steps, zero bureaucracy.">איך זה עובד? ארבעה צעדים, אפס בירוקרטיה.</h2>
   </div>
   <div class="steps rv">
     <div class="step">
-      <div class="n">1</div>
-      <h3>אתם מספרים</h3>
-      <p>שלושה משפטים במייל: מה העסק עושה, למי, ומה הכי חשוב לכם שיצא. אם יש לוגו — מצרפים. זהו.</p>
+      <div class="n" aria-hidden="true">1</div>
+      <h3 data-he="אתם מספרים" data-en="You tell us">אתם מספרים</h3>
+      <p data-he="שלושה משפטים במייל: מה העסק עושה, למי, ומה הכי חשוב לכם שיצא. אם יש לוגו — מצרפים. זהו." data-en="Three sentences by email: what the business does, for whom, and what matters most. A logo if you have one. That's it.">שלושה משפטים במייל: מה העסק עושה, למי, ומה הכי חשוב לכם שיצא. אם יש לוגו — מצרפים. זהו.</p>
     </div>
     <div class="step">
-      <div class="n">2</div>
-      <h3>אנחנו מציעים כיוון</h3>
-      <p>תוך יומיים-שלושה תקבלו תיאור של הקונספט ותמונת סגנון. מאשרים? מתחילים. לא מתאים? לא משלמים כלום.</p>
+      <div class="n" aria-hidden="true">2</div>
+      <h3 data-he="אנחנו מציעים כיוון" data-en="We propose a direction">אנחנו מציעים כיוון</h3>
+      <p data-he="תוך יומיים-שלושה תקבלו תיאור של הקונספט ותמונת סגנון. מאשרים? מתחילים. לא מתאים? לא משלמים כלום." data-en="Within two-three days you get the concept and a style frame. Love it? we start. Not for you? you pay nothing.">תוך יומיים-שלושה תקבלו תיאור של הקונספט ותמונת סגנון. מאשרים? מתחילים. לא מתאים? לא משלמים כלום.</p>
     </div>
     <div class="step">
-      <div class="n">3</div>
-      <h3>אנחנו בונים</h3>
-      <p>הסרטון נבנה בקוד, והפסקול מולחן במיוחד עבורו — צליל אחר צליל, על פרצי הזמן המדויקים של התנועה.</p>
+      <div class="n" aria-hidden="true">3</div>
+      <h3 data-he="אנחנו בונים" data-en="We build">אנחנו בונים</h3>
+      <p data-he="הסרטון נבנה בקוד, והפסקול מולחן במיוחד עבורו — צליל אחר צליל, על פרצי הזמן המדויקים של התנועה." data-en="The film is built in code and the score composed specifically for it — note by note, locked to the exact timing of the motion.">הסרטון נבנה בקוד, והפסקול מולחן במיוחד עבורו — צליל אחר צליל, על פרצי הזמן המדויקים של התנועה.</p>
     </div>
     <div class="step">
-      <div class="n">4</div>
-      <h3>מלטשים ומקבלים</h3>
-      <p>סבב התיקונים שלכם, ואז קבצי וידאו מוכנים בכל הפורמטים שבחרתם. אספקה עד 10 ימי עסקים.</p>
+      <div class="n" aria-hidden="true">4</div>
+      <h3 data-he="מלטשים ומקבלים" data-en="Polish and delivery">מלטשים ומקבלים</h3>
+      <p data-he="סבב התיקונים שלכם, ואז קבצי וידאו מוכנים בכל הפורמטים שבחרתם. אספקה עד 10 ימי עסקים." data-en="Your revision round, then finished video files in every format you chose. Delivery within 10 business days.">סבב התיקונים שלכם, ואז קבצי וידאו מוכנים בכל הפורמטים שבחרתם. אספקה עד 10 ימי עסקים.</p>
     </div>
   </div>
 </section>
 
-<section id="craft">
+<section id="craft" aria-labelledby="crafth">
   <div class="sechead rv">
-    <div class="num">04 — CRAFT</div>
-    <h2>בלי תבניות. בלי מלאי. בלי קיצורי דרך.</h2>
+    <div class="num" aria-hidden="true">04 — CRAFT</div>
+    <h2 id="crafth" data-he="בלי תבניות. בלי מלאי. בלי קיצורי דרך." data-en="No templates. No stock. No shortcuts.">בלי תבניות. בלי מלאי. בלי קיצורי דרך.</h2>
   </div>
   <div class="pillars rv">
     <div class="pillar">
-      <div class="n">100%</div>
-      <h3>נבנה בקוד</h3>
-      <p>כל פריים מחושב במתמטיקה — אותה טכנולוגיה שמאחורי סרטוני ההשקה של חברות הייטק. שום דבר לא מצולם, שום דבר לא תבנית, שום דבר לא מבנק תמונות.</p>
+      <div class="n" aria-hidden="true">100%</div>
+      <h3 data-he="נבנה בקוד" data-en="Built in code">נבנה בקוד</h3>
+      <p data-he="כל פריים מחושב במתמטיקה — אותה טכנולוגיה שמאחורי סרטוני ההשקה של חברות הייטק. שום דבר לא מצולם, שום דבר לא תבנית, שום דבר לא מבנק תמונות." data-en="Every frame is computed mathematically — the same technology behind high-tech product launches. Nothing is filmed, nothing templated, nothing from stock.">כל פריים מחושב במתמטיקה — אותה טכנולוגיה שמאחורי סרטוני ההשקה של חברות הייטק. שום דבר לא מצולם, שום דבר לא תבנית, שום דבר לא מבנק תמונות.</p>
     </div>
     <div class="pillar">
-      <div class="n">120fps</div>
-      <h3>טשטוש תנועה אמיתי</h3>
-      <p>מרונדר ב-120 פריימים לשנייה ומאוחד חזרה בדגימה זמנית קולנועית — התנועה מרגישה כמו סרט, לא כמו הקלטת מסך.</p>
+      <div class="n" aria-hidden="true">120fps</div>
+      <h3 data-he="טשטוש תנועה אמיתי" data-en="True motion blur">טשטוש תנועה אמיתי</h3>
+      <p data-he="מרונדר ב-120 פריימים לשנייה ומאוחד חזרה בדגימה זמנית קולנועית — התנועה מרגישה כמו סרט, לא כמו הקלטת מסך." data-en="Rendered at 120 frames per second and blended down with cinema-grade temporal sampling — motion feels like film, not like a screen recording.">מרונדר ב-120 פריימים לשנייה ומאוחד חזרה בדגימה זמנית קולנועית — התנועה מרגישה כמו סרט, לא כמו הקלטת מסך.</p>
     </div>
     <div class="pillar">
-      <div class="n">0</div>
-      <h3>נכסי ספרייה</h3>
-      <p>המוזיקה והסאונד מסונתזים צליל-צליל לסרטון שלכם בלבד. בלי ספריות, בלי תמלוגים, בלי סיכון לזכויות יוצרים — לעולם. שלכם לשימוש בכל מקום, לנצח.</p>
+      <div class="n" aria-hidden="true">0</div>
+      <h3 data-he="נכסי ספרייה" data-en="Licensed assets">נכסי ספרייה</h3>
+      <p data-he="המוזיקה והסאונד מסונתזים צליל-צליל לסרטון שלכם בלבד. בלי ספריות, בלי תמלוגים, בלי סיכון לזכויות יוצרים — לעולם. שלכם לשימוש בכל מקום, לנצח." data-en="Music and sound are synthesized note-by-note for your film alone. No libraries, no royalties, no copyright risk — ever. Yours to use anywhere, forever.">המוזיקה והסאונד מסונתזים צליל-צליל לסרטון שלכם בלבד. בלי ספריות, בלי תמלוגים, בלי סיכון לזכויות יוצרים — לעולם. שלכם לשימוש בכל מקום, לנצח.</p>
     </div>
   </div>
 </section>
 
-<section id="faq">
+<section id="faq" aria-labelledby="faqh">
   <div class="sechead rv">
-    <div class="num">05 — FAQ</div>
-    <h2>שאלות ששואלים אותנו.</h2>
+    <div class="num" aria-hidden="true">05 — FAQ</div>
+    <h2 id="faqh" data-he="שאלות ששואלים אותנו." data-en="Questions people ask us.">שאלות ששואלים אותנו.</h2>
   </div>
   <div class="faq rv">
     <div class="qa">
-      <h3>מה אם לא יצא לי מה שדמיינתי?</h3>
-      <p>לכן בנוי התהליך: שלב 2 נותן לכם <b>תמונת סגנון לאישור עוד לפני ששילמתם שקל</b>. אחרי יצירה יש סבבי תיקונים מלאים לפי המדרגה. אנחנו לא מסיימים עד שהסרטון מרגיש לכם נכון.</p>
+      <h3 data-he="מה אם לא יצא לי מה שדמיינתי?" data-en="What if it's not what I imagined?">מה אם לא יצא לי מה שדמיינתי?</h3>
+      <p data-he="לכן בנוי התהליך: שלב 2 נותן לכם <b>תמונת סגנון לאישור עוד לפני ששילמתם שקל</b>. אחרי יצירה יש סבבי תיקונים מלאים לפי המדרגה. אנחנו לא מסיימים עד שהסרטון מרגיש לכם נכון." data-en="That's what the process is for: step 2 gives you <b>a style frame to approve before you pay a single shekel</b>. After production you get full revision rounds per your tier. We're not done until the film feels right.">לכן בנוי התהליך: שלב 2 נותן לכם <b>תמונת סגנון לאישור עוד לפני ששילמתם שקל</b>. אחרי יצירה יש סבבי תיקונים מלאים לפי המדרגה. אנחנו לא מסיימים עד שהסרטון מרגיש לכם נכון.</p>
     </div>
     <div class="qa">
-      <h3>מי הבעלים על הסרטון?</h3>
-      <p>אתם. זכויות שימוש מלאות ובלעדיות, לצמיתות, בכל פלטפורמה — כולל פרסום ממומן. בלי תנאים קטנים.</p>
+      <h3 data-he="מי הבעלים על הסרטון?" data-en="Who owns the film?">מי הבעלים על הסרטון?</h3>
+      <p data-he="אתם. זכויות שימוש מלאות ובלעדיות, לצמיתות, בכל פלטפורמה — כולל פרסום ממומן. בלי תנאים קטנים." data-en="You do. Full, exclusive usage rights, forever, on every platform — including paid advertising. No fine print.">אתם. זכויות שימוש מלאות ובלעדיות, לצמיתות, בכל פלטפורמה — כולל פרסום ממומן. בלי תנאים קטנים.</p>
     </div>
     <div class="qa">
-      <h3>כמה זמן זה לוקח?</h3>
-      <p>עד 10 ימי עסקים במדרגות הרגילות. מדרגת פרימיום מקבלת עדיפות בתור. אם יש לכם דדליין של אירוע — כתבו לנו וננסה להתאים.</p>
+      <h3 data-he="כמה זמן זה לוקח?" data-en="How long does it take?">כמה זמן זה לוקח?</h3>
+      <p data-he="עד 10 ימי עסקים במדרגות הרגילות. מדרגת פרימיום מקבלת עדיפות בתור. אם יש לכם דדליין של אירוע — כתבו לנו וננסה להתאים." data-en="Up to 10 business days on regular tiers. Premium gets queue priority. Have an event deadline? write to us and we'll try to fit it.">עד 10 ימי עסקים במדרגות הרגילות. מדרגת פרימיום מקבלת עדיפות בתור. אם יש לכם דדליין של אירוע — כתבו לנו וננסה להתאים.</p>
     </div>
     <div class="qa">
-      <h3>למה זה זול כל כך ביחס לסטודיו רגיל?</h3>
-      <p>כי אין יום צילום, צוות, נסיעות או ציוד — הסרטון נבנה בקוד. וגם: אלה <b>מחירי השקה ללקוחות הראשונים</b>, והם יעלו. מי שסוגר עכשיו נועל את המחיר.</p>
+      <h3 data-he="למה זה זול כל כך ביחס לסטודיו רגיל?" data-en="Why is it so much cheaper than a regular studio?">למה זה זול כל כך ביחס לסטודיו רגיל?</h3>
+      <p data-he="כי אין יום צילום, צוות, נסיעות או ציוד — הסרטון נבנה בקוד. וגם: אלה <b>מחירי השקה ללקוחות הראשונים</b>, והם יעלו. מי שסוגר עכשיו נועל את המחיר." data-en="Because there's no shooting day, crew, travel or gear — the film is built in code. And also: these are <b>launch prices for our first clients</b>, and they will rise. Booking now locks the price.">כי אין יום צילום, צוות, נסיעות או ציוד — הסרטון נבנה בקוד. וגם: אלה <b>מחירי השקה ללקוחות הראשונים</b>, והם יעלו. מי שסוגר עכשיו נועל את המחיר.</p>
     </div>
     <div class="qa">
-      <h3>המוזיקה חוקית לשימוש מסחרי?</h3>
-      <p>הפסקול מסונתז מאפס במיוחד לסרטון שלכם — לא ספריית מוזיקה, לא קטע מוכר. אין בעיות זכויות באינסטגרם, יוטיוב או טיקטוק, ואין תמלוגים לאף אחד.</p>
+      <h3 data-he="המוזיקה חוקית לשימוש מסחרי?" data-en="Is the music legal for commercial use?">המוזיקה חוקית לשימוש מסחרי?</h3>
+      <p data-he="הפסקול מסונתז מאפס במיוחד לסרטון שלכם — לא ספריית מוזיקה, לא קטע מוכר. אין בעיות זכויות באינסטגרם, יוטיוב או טיקטוק, ואין תמלוגים לאף אחד." data-en="The score is synthesized from scratch specifically for your film — no music libraries, no known tracks. No copyright issues on Instagram, YouTube or TikTok, and no royalties to anyone.">הפסקול מסונתז מאפס במיוחד לסרטון שלכם — לא ספריית מוזיקה, לא קטע מוכר. אין בעיות זכויות באינסטגרם, יוטיוב או טיקטוק, ואין תמלוגים לאף אחד.</p>
     </div>
     <div class="qa">
-      <h3>מה צריך ממני כדי להתחיל?</h3>
-      <p>שלושה משפטים על העסק במייל — מה אתם עושים, למי, ומה הכי חשוב שיצא. אם יש לוגו או צבעי מותג — מצרפים. אנחנו מכאן.</p>
+      <h3 data-he="מה צריך ממני כדי להתחיל?" data-en="What do you need from me to start?">מה צריך ממני כדי להתחיל?</h3>
+      <p data-he="שלושה משפטים על העסק במייל — מה אתם עושים, למי, ומה הכי חשוב שיצא. אם יש לוגו או צבעי מותג — מצרפים. אנחנו מכאן." data-en="Three sentences about the business by email — what you do, for whom, and what matters most. Logo or brand colors if you have them. We take it from there.">שלושה משפטים על העסק במייל — מה אתם עושים, למי, ומה הכי חשוב שיצא. אם יש לוגו או צבעי מותג — מצרפים. אנחנו מכאן.</p>
     </div>
   </div>
 </section>
 
-<section id="contact" class="contact">
-  <h2 class="rv">העסק שלכם<br><span class="amber">הבא בתור.</span></h2>
-  <p class="rv">כתבו לנו שלושה משפטים על העסק — ותוך יומיים-שלושה תקבלו הצעת כיוון ותמונת סגנון, בלי עלות ובלי התחייבות. מתאים? מתחילים.</p>
-  <a class="mail rv" href="mailto:framecraft.studio@gmail.com?subject=%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%AA%D7%93%D7%9E%D7%99%D7%AA%20%D7%9C%D7%A2%D7%A1%D7%A7%20%D7%A9%D7%9C%D7%99&body=%D7%94%D7%99%D7%99%2C%0A%0A%D7%94%D7%A2%D7%A1%D7%A7%20%D7%A9%D7%9C%D7%99%3A%20%0A%D7%9E%D7%94%20%D7%90%D7%A0%D7%97%D7%A0%D7%95%20%D7%A2%D7%95%D7%A9%D7%99%D7%9D%3A%20%0A%D7%9E%D7%94%20%D7%94%D7%9B%D7%99%20%D7%97%D7%A9%D7%95%D7%91%20%D7%9C%D7%99%20%D7%A9%D7%99%D7%A6%D7%90%20%D7%91%D7%A1%D7%A8%D7%98%D7%95%D7%9F%3A%20%0A%0A%D7%9E%D7%A2%D7%A0%D7%99%D7%99%D7%9F%20%D7%90%D7%95%D7%AA%D7%99%20%D7%91%D7%9E%D7%93%D7%A8%D7%92%D7%94%3A%20">framecraft.studio@gmail.com</a>
-  <p class="what rv">המייל נפתח עם טופס קצר מוכן מראש — רק למלא 3 שורות.</p>
+<section id="contact" class="contact" aria-labelledby="contacth">
+  <h2 id="contacth" class="rv" data-he="העסק שלכם<br><span class='amber'>הבא בתור.</span>" data-en="Your business<br><span class='amber'>is next.</span>">העסק שלכם<br><span class="amber">הבא בתור.</span></h2>
+  <p class="rv" data-he="כתבו לנו שלושה משפטים על העסק — ותוך יומיים-שלושה תקבלו הצעת כיוון ותמונת סגנון, בלי עלות ובלי התחייבות. מתאים? מתחילים." data-en="Write us three sentences about your business — and within two-three days you'll get a direction concept and a style frame, free, no commitment. Like it? we start.">כתבו לנו שלושה משפטים על העסק — ותוך יומיים-שלושה תקבלו הצעת כיוון ותמונת סגנון, בלי עלות ובלי התחייבות. מתאים? מתחילים.</p>
+  <button class="btn btn-solid cta-big rv" data-contact data-he="שלחו לנו מייל ←" data-en="Email us →">שלחו לנו מייל ←</button>
 </section>
+</main>
 
 <footer>
   <div class="fmark">Framecraft Studio</div>
-  <div class="fnote">כל פריים באתר הזה נוצר בקוד — כולל הסרטונים, הפסקולים, וטשטוש התנועה.</div>
+  <div class="fnote" data-he="כל פריים באתר הזה נוצר בקוד — כולל הסרטונים, הפסקולים, וטשטוש התנועה." data-en="Every frame on this site was generated in code — the films, the scores, the motion blur.">כל פריים באתר הזה נוצר בקוד — כולל הסרטונים, הפסקולים, וטשטוש התנועה.</div>
+  <a class="a11y" href="accessibility.html" data-he="הצהרת נגישות" data-en="Accessibility statement">הצהרת נגישות</a>
 </footer>
 
+<!-- contact chooser modal -->
+<div class="chooser" id="chooser" role="dialog" aria-modal="true" aria-labelledby="chooserh">
+  <div class="card">
+    <button class="x" id="chooserX" aria-label="close">×</button>
+    <h3 id="chooserh" data-he="איך נוח לכם לשלוח?" data-en="How would you like to send it?">איך נוח לכם לשלוח?</h3>
+    <p class="hint" data-he="המייל נפתח עם טופס קצר מוכן מראש — רק למלא 4 שורות על העסק." data-en="The email opens with a short pre-filled form — just fill in 4 lines about your business.">המייל נפתח עם טופס קצר מוכן מראש — רק למלא 4 שורות על העסק.</p>
+    <div class="opts">
+      <a class="opt" id="optGmail" href="#" target="_blank" rel="noopener">
+        <span class="ic glyph" aria-hidden="true">G</span>
+        <span><span data-he="פתיחה ב-Gmail" data-en="Open in Gmail">פתיחה ב-Gmail</span><small data-he="בדפדפן או באפליקציה" data-en="browser or app">בדפדפן או באפליקציה</small></span>
+      </a>
+      <a class="opt" id="optOutlook" href="#" target="_blank" rel="noopener">
+        <span class="ic glyph" aria-hidden="true">O</span>
+        <span><span data-he="פתיחה ב-Outlook" data-en="Open in Outlook">פתיחה ב-Outlook</span><small data-he="בדפדפן" data-en="in the browser">בדפדפן</small></span>
+      </a>
+      <a class="opt" id="optMailto" href="#">
+        <span class="ic glyph" aria-hidden="true">@</span>
+        <span><span data-he="תוכנת המייל של המכשיר" data-en="Device mail app">תוכנת המייל של המכשיר</span><small data-he="מה שמוגדר אצלכם כברירת מחדל" data-en="whatever your default is">מה שמוגדר אצלכם כברירת מחדל</small></span>
+      </a>
+      <button class="opt" id="optCopy">
+        <span class="ic glyph" aria-hidden="true">⧉</span>
+        <span><span data-he="העתקת הכתובת" data-en="Copy the address">העתקת הכתובת</span><small data-he="ולשלוח מאיפה שנוח לכם" data-en="and send it from wherever you like">ולשלוח מאיפה שנוח לכם</small></span>
+      </button>
+    </div>
+    <div class="addr" id="addrLine">framecraft.studio@gmail.com</div>
+  </div>
+</div>
+
 <script>
-  // scroll reveals
-  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: 0.12 });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+(function () {
+  "use strict";
+  var EMAIL = "framecraft.studio@gmail.com";
+
+  // ---------- i18n ----------
+  var html = document.documentElement;
+  function setLang(l, save) {
+    document.querySelectorAll("[data-he]").forEach(function (el) {
+      var v = el.getAttribute("data-" + l);
+      if (v !== null) el.innerHTML = v;
+    });
+    document.querySelectorAll("[data-he-aria]").forEach(function (el) {
+      var v = el.getAttribute("data-" + l + "-aria");
+      if (v !== null) el.setAttribute("aria-label", v);
+    });
+    html.lang = l;
+    html.dir = l === "he" ? "rtl" : "ltr";
+    document.title = l === "he"
+      ? "Framecraft Studio — סרטון תדמית קולנועי לעסק שלך, החל מ-₪490"
+      : "Framecraft Studio — cinema-grade videos for real businesses, from ₪490";
+    document.getElementById("langbtn").textContent = l === "he" ? "EN" : "עב";
+    if (save) try { localStorage.setItem("fc-lang", l); } catch (e) {}
+  }
+  var cur = "he";
+  try {
+    var qp = new URLSearchParams(location.search).get("lang");
+    cur = qp === "en" || qp === "he" ? qp : (localStorage.getItem("fc-lang") || "he");
+  } catch (e) {}
+  if (cur !== "he") setLang(cur, false);
+  document.getElementById("langbtn").addEventListener("click", function () {
+    cur = cur === "he" ? "en" : "he";
+    setLang(cur, true);
+  });
+
+  // ---------- contact chooser ----------
+  var chooser = document.getElementById("chooser");
+  var lastFocus = null;
+
+  function composeUrls(tier) {
+    var su = "סרטון תדמית לעסק שלי";
+    var body = "העסק שלי:\nמה אנחנו עושים:\nמה הכי חשוב לי שיצא בסרטון:\nמדרגה שמעניינת אותי: " + (tier ? tier : "");
+    var q = function (s) { return encodeURIComponent(s); };
+    return {
+      gmail: "https://mail.google.com/mail/?view=cm&to=" + EMAIL + "&su=" + q(su) + "&body=" + q(body),
+      outlook: "https://outlook.live.com/mail/0/deeplink/compose?to=" + EMAIL + "&subject=" + q(su) + "&body=" + q(body),
+      mailto: "mailto:" + EMAIL + "?subject=" + q(su) + "&body=" + q(body)
+    };
+  }
+
+  function openChooser(tier) {
+    var u = composeUrls(tier);
+    document.getElementById("optGmail").href = u.gmail;
+    document.getElementById("optOutlook").href = u.outlook;
+    document.getElementById("optMailto").href = u.mailto;
+    lastFocus = document.activeElement;
+    chooser.classList.add("open");
+    document.getElementById("chooserX").focus();
+  }
+  function closeChooser() {
+    chooser.classList.remove("open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.querySelectorAll("[data-contact]").forEach(function (el) {
+    el.addEventListener("click", function (e) {
+      e.preventDefault();
+      openChooser(el.getAttribute("data-tier"));
+    });
+  });
+  document.getElementById("chooserX").addEventListener("click", closeChooser);
+  chooser.addEventListener("click", function (e) { if (e.target === chooser) closeChooser(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chooser.classList.contains("open")) closeChooser(); });
+  document.querySelectorAll("#chooser .opt").forEach(function (el) {
+    if (el.tagName === "A") el.addEventListener("click", function () { setTimeout(closeChooser, 300); });
+  });
+  document.getElementById("optCopy").addEventListener("click", function () {
+    var done = function () {
+      var addr = document.getElementById("addrLine");
+      addr.textContent = cur === "he" ? "הכתובת הועתקה ✓" : "Address copied ✓";
+      addr.classList.add("copied");
+      setTimeout(function () { addr.textContent = EMAIL; addr.classList.remove("copied"); }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(EMAIL).then(done, done);
+    } else {
+      var t = document.createElement("textarea");
+      t.value = EMAIL; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+  });
+
+  // ---------- scroll reveals ----------
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+
   // nav border after scroll
-  addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
-</script>
-<script>
-  // casual-casualty deterrent only — the watermark is the real protection
-  document.querySelectorAll('video').forEach(v => v.addEventListener('dragstart', e => e.preventDefault()));
+  addEventListener("scroll", function () {
+    document.getElementById("nav").classList.toggle("scrolled", scrollY > 40);
+  }, { passive: true });
+
+  // reduced motion: pause the hero background video entirely
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var bg = document.querySelector(".hero video.bg");
+    if (bg) { bg.removeAttribute("autoplay"); bg.pause(); }
+  }
+
+  // casual-copy deterrent only — the watermark is the real protection
+  document.querySelectorAll("video").forEach(function (v) {
+    v.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  });
+})();
 </script>
 </body>
 </html>
